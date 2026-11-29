@@ -44,7 +44,7 @@ main{max-width:640px;margin:0 auto;padding:12px 16px 24px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 18px}
 .trio div{background:var(--card);border-radius:14px;padding:10px 12px}
 .trio .k{font-size:13px;color:var(--mute)}
-.trio .v{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trio .v{font:600 18px "Space Grotesk",sans-serif;white-space:nowrap}
 .trio .p{font-size:13px;color:var(--mute);white-space:nowrap}
 .card{background:var(--card);border-radius:18px;padding:16px;margin:0 0 14px}
 .card h2{font-size:18px;margin:0 0 10px;line-height:1.2;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -86,7 +86,9 @@ main{max-width:640px;margin:0 auto;padding:12px 16px 24px}
 .over .bar b{background:var(--neg)}
 .flag{display:inline-block;font-size:12px;font-weight:600;color:var(--neg);background:var(--pinkbg);border-radius:6px;padding:1px 7px;margin-left:6px}
 .subs{margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:12px;font-size:14px}
-.subs div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.subs>div{padding:5px 0}.subs .bar{height:7px;margin-top:4px}
+.tag{font-size:11px;font-weight:600;color:var(--mute);background:var(--card);border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.trio.two-k{grid-template-columns:repeat(2,minmax(0,1fr))}
 .subs .num{white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-top:8px}
 .cols .c{display:flex;gap:2px;align-items:flex-end;height:100%;border:0;background:none;padding:0}
@@ -132,6 +134,24 @@ label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:
 .inline input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--soft);background:var(--bg);padding:0 12px;font-size:16px}
 textarea{width:100%;height:180px;border-radius:12px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:10px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+main{padding-bottom:96px}
+.row .s.wrap{white-space:normal}
+.card h2{flex-wrap:wrap}.card h2 small{white-space:nowrap}
+@media(max-width:560px){
+ .trio,.trio.two-k{grid-template-columns:1fr;gap:0;background:var(--card);border-radius:16px;padding:2px 14px}
+ .trio>div{background:none;border-radius:0;padding:10px 0;display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px;border-top:1px solid var(--soft)}
+ .trio>div:first-child{border-top:0}
+ .trio .k{font-size:15px;color:var(--ink);font-weight:500}
+ .trio .v{text-align:right;font-size:20px}
+ .trio .p{grid-column:1/-1;text-align:right;margin-top:-2px}
+}
+@media(max-width:430px){
+ .brand{display:none}.top{justify-content:center}
+ .mnav #mlabel{min-width:0;padding:0 6px}
+ .tabs button{font-size:11px}
+ .hero .fig{font-size:clamp(34px,11vw,44px)}
+ .row .btn.sm{padding:0 10px}
+}
 @media(prefers-reduced-motion:no-preference){.panel{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}}
 </style>
 </head>
@@ -196,7 +216,7 @@ function txRow(t){
   const cls=t.type==='receita'?'pos':t.type==='investimento'?'inv':'';
   const sg=t.type==='receita'?'+':'−';
   return `<div class="row"><button class="chk${t.paid?' on':''}" data-act="toggle" data-id="${esc(t.id)}" aria-label="${t.paid?'Marcar como não pago':'Marcar como pago'}"><i></i></button>
-  <button class="tap" data-act="edit" data-id="${esc(t.id)}"><div class="main"><div class="t">${esc(t.desc||t.sub||t.cat)}</div><div class="s">${esc(t.desc?t.sub:t.cat)} · ${esc(t.pay||'—')}${late?` · <span class="late">atrasado</span>`:''}</div></div>
+  <button class="tap" data-act="edit" data-id="${esc(t.id)}"><div class="main"><div class="t">${esc(t.desc||t.sub||t.cat)}</div><div class="s">${late?'<span class="late">atrasado</span> · ':''}${esc(t.desc?t.sub:t.cat)}${t.pay?' · '+esc(t.pay):''}</div></div>
   <div class="amt ${cls}">${sg} ${brl(t.value)}</div></button></div>`;
 }
 
@@ -207,13 +227,13 @@ function vInicio(){
   const soon=pend.filter(t=>t.date>=TODAY&&t.date<=addDays(TODAY,7)).sort((a,c)=>a.date.localeCompare(c.date));
   const byM={};for(const t of late){const k=t.date.slice(0,7);(byM[k]=byM[k]||{n:0,out:0,inn:0}).n++;byM[k][t.type==='receita'?'inn':'out']+=t.value}
   const lateRows=Object.keys(byM).sort().map(k=>{const [y,m]=k.split('-').map(Number);const g=byM[k];
-    return `<div class="row"><button class="tap" data-act="goPend" data-ym="${k}"><div class="main"><div class="t">${MES[m-1]} ${y}</div><div class="s">${g.n} em aberto · pagar ${brl(g.out)}${g.inn?` · receber ${brl(g.inn)}`:''}</div></div></button><button class="btn sm ghost" data-act="payMonth" data-ym="${k}">Tudo pago</button></div>`}).join('');
+    return `<div class="row"><button class="tap" data-act="goPend" data-ym="${k}"><div class="main"><div class="t">${MES[m-1]} ${y}</div><div class="s wrap">${g.n} em aberto · pagar ${brl(g.out)}${g.inn?` · receber ${brl(g.inn)}`:''}</div></div></button><button class="btn sm ghost" data-act="payMonth" data-ym="${k}">Tudo pago</button></div>`}).join('');
   // categories of the month
   const exp=b.mt.filter(t=>t.type==='despesa');const byC={};
   for(const t of exp){const c=byC[t.cat]=byC[t.cat]||{p:0,u:0};t.paid?c.p+=t.value:c.u+=t.value}
   const cl=Object.entries(byC).sort((a,c)=>(c[1].p+c[1].u)-(a[1].p+a[1].u));
   const mx=Math.max(1,...cl.map(([,v])=>v.p+v.u));const tot=cl.reduce((a,[,v])=>a+v.p+v.u,0);
-  const catRows=cl.map(([c,v])=>`<div class="bud"><div class="h"><b>${esc(c)}</b><span>${brl(v.p+v.u)}</span></div><div class="bar"><b style="width:${v.p/mx*100}%"></b><u style="left:${v.p/mx*100}%;width:${v.u/mx*100}%"></u></div><div class="n"><span>${Math.round((v.p+v.u)/tot*100)}% das despesas</span>${v.u?`<span>${brl(v.u)} a pagar</span>`:''}</div></div>`).join('');
+  const catRows=cl.map(([c,v])=>`<button class="bud tap" style="display:block;width:100%" data-act="goCat" data-c="${esc(c)}"><div class="h"><b>${esc(c)}</b><span>${brl(v.p+v.u)}</span></div><div class="bar"><b style="width:${v.p/mx*100}%"></b><u style="left:${v.p/mx*100}%;width:${v.u/mx*100}%"></u></div><div class="n"><span>${Math.round((v.p+v.u)/tot*100)}% das despesas</span>${v.u?`<span>${brl(v.u)} a pagar</span>`:''}</div></button>`).join('');
   // year columns
   const yr=[...Array(12)].map((_,m)=>{const t=S.tx.filter(x=>inMonth(x,S.y,m));return{r:t.filter(x=>x.type==='receita').reduce((a,x)=>a+x.value,0),d:t.filter(x=>x.type!=='receita').reduce((a,x)=>a+x.value,0)}});
   const ymx=Math.max(1,...yr.map(v=>Math.max(v.r,v.d)));
@@ -221,9 +241,9 @@ function vInicio(){
   const over=overLimits();
   return `<section class="hero"><div class="lbl">Saldo atual em ${MES[S.m].toLowerCase()}</div><div class="fig ${b.atual<0?'neg':''}">${brl(b.atual)}</div>
   <div class="sub">Previsto no fim do mês: <b class="${b.prev<0?'neg':''}">${brl(b.prev)}</b> · começou com ${brl(b.ini)}</div></section>
-  <div class="trio"><div><div class="k">Receitas</div><div class="v pos">${brl(b.rec)}</div><div class="p">de ${brl(b.recP)}</div></div>
-  <div><div class="k">Despesas</div><div class="v neg">${brl(b.des)}</div><div class="p">de ${brl(b.desP)}</div></div>
-  <div><div class="k">Investido</div><div class="v inv">${brl(b.inv)}</div><div class="p">de ${brl(b.invP)}</div></div></div>
+  <div class="trio"><div><div class="k">Receitas</div><div class="v pos">${brl(b.rec)}</div><div class="p">de ${brl(b.recP)} previstos</div></div>
+  <div><div class="k">Despesas</div><div class="v neg">${brl(b.des)}</div><div class="p">de ${brl(b.desP)} previstos</div></div>
+  <div><div class="k">Investido</div><div class="v inv">${brl(b.inv)}</div><div class="p">de ${brl(b.invP)} previstos</div></div></div>
   ${over.length?`<div class="alert"><b>Acima do limite:</b> ${over.map(o=>`${esc(o.c)} (+${brl(o.x)})`).join(', ')}</div>`:''}
   <div class="card"><h2>Contas a vencer <small>próximos 7 dias</small></h2>${soon.length?soon.map(txRow).join(''):'<div class="muted">Nada vencendo nesta semana.</div>'}</div>
   ${late.length?`<div class="card"><h2>Em aberto de dias anteriores <small>${late.length} itens</small></h2>${lateRows}</div>`:''}
@@ -260,7 +280,9 @@ function vOrc(){
   const B=budget(S.y);
   if(!B)return `<div class="card"><h2>Orçamento de ${S.y}</h2><p class="muted">Ainda não há orçamento para este ano.</p><div class="acts">${S.bud[S.y-1]?`<button class="btn" data-act="budCopy">Copiar de ${S.y-1}</button>`:''}<button class="btn ghost" data-act="budBlank">Começar vazio</button></div></div>`;
   let tPlan=0,tReal=0,tLim=0;
-  const rows=cats().map(c=>{
+  const allC=[...new Set([...cats(),...S.tx.filter(x=>inMonth(x)).map(x=>x.cat)])];
+  const fx=kindSplit();
+  const rows=allC.map(c=>{
     const b=catBudget(c),r=catReal(c),real=r.p+r.u;
     if(!b.plan&&!b.lim&&!real)return'';
     const isR=c==='Receitas';
@@ -268,14 +290,28 @@ function vOrc(){
     const mx=Math.max(1,b.lim,b.plan,real);const over=!isR&&b.lim>0&&real>b.lim+0.005;
     const left=b.lim-real;
     const subNames=[...new Set([...Object.keys(b.subs),...r.t.map(x=>x.sub)])].filter(Boolean);
-    const subs=S.open[c]?`<div class="subs">${subNames.map(s=>{const pl=b.subs[s]?.[S.m]||0,re=r.t.filter(x=>x.sub===s).reduce((a,x)=>a+x.value,0);return `<div><span>${esc(s)}</span><span class="num">${brl(re)} <span class="muted">/ ${brl(pl)}</span></span></div>`}).join('')||'<div class="muted">Sem subcategorias com valores.</div>'}<div class="acts"><button class="btn sm" data-act="budEdit" data-c="${esc(c)}">Editar orçamento e limite</button></div></div>`:'';
+    const subs=S.open[c]?catDetail(c,b,r,subNames):'';
     return `<div class="bud${over?' over':''}"><button class="tap" style="display:block;width:100%" data-act="expand" data-c="${esc(c)}"><div class="h"><b>${esc(c)}${over?'<span class="flag">passou do limite</span>':''}</b><span>${brl(real)}</span></div>
     <div class="bar"><b style="width:${r.p/mx*100}%"></b><u style="left:${r.p/mx*100}%;width:${r.u/mx*100}%"></u>${b.lim?`<span class="lim" style="left:calc(${Math.min(b.lim/mx*100,100)}% - 2px)"></span>`:''}</div>
     <div class="n"><span>orçado ${brl(b.plan)}${b.lim?` · limite ${brl(b.lim)}`:''}</span>${isR?`<span>${brl(r.p)} recebido</span>`:b.lim?`<span class="${left<0?'neg':''}">${left<0?'passou '+brl(-left):'resta '+brl(left)}</span>`:''}</div></button>${subs}</div>`}).join('');
   return `<section class="hero"><div class="lbl">Despesas e investimentos de ${MES[S.m].toLowerCase()}</div><div class="fig ${tLim&&tReal>tLim?'neg':''}">${brl(tReal)}</div><div class="sub">Orçado ${brl(tPlan)} · limite total ${brl(tLim)}</div></section>
+  <div class="trio two-k"><div><div class="k">Fixas</div><div class="v">${brl(fx.f)}</div><div class="p">${fx.t?Math.round(fx.f/fx.t*100):0}% das despesas</div></div><div><div class="k">Variáveis</div><div class="v">${brl(fx.v)}</div><div class="p">${fx.t?Math.round(fx.v/fx.t*100):0}% das despesas</div></div></div>
   <div class="card"><h2>Orçado x realizado <small>toque para detalhar</small></h2>${rows}<div class="legend"><span><i style="background:var(--ink)"></i>pago</span><span><i style="background:var(--neg);opacity:.35"></i>a pagar</span><span><i style="background:var(--neg);width:3px"></i>limite</span></div></div>`;
 }
 
+const kindOf=s=>S.set?.kinds?.[s]||'variavel';
+function kindSplit(){let f=0,v=0;for(const t of S.tx)if(inMonth(t)&&t.type==='despesa'){kindOf(t.sub)==='fixa'?f+=t.value:v+=t.value}return{f,v,t:f+v}}
+function catDetail(c,b,r,subNames){
+  const vals=subNames.map(s=>({s,re:r.t.filter(x=>x.sub===s).reduce((a,x)=>a+x.value,0),pl:b.subs[s]?.[S.m]||0})).sort((a,c)=>c.re-a.re||c.pl-a.pl);
+  const mx=Math.max(1,...vals.map(v=>Math.max(v.re,v.pl)));
+  const yr=[...Array(12)].map((_,m)=>S.tx.filter(x=>x.cat===c&&inMonth(x,S.y,m)).reduce((a,x)=>a+x.value,0));const ymx=Math.max(1,...yr);
+  const tot=yr.reduce((a,v)=>a+v,0);
+  return `<div class="subs"><div class="muted" style="margin-bottom:4px">Por subcategoria em ${MES[S.m].toLowerCase()}</div>
+  ${vals.map(v=>`<div style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(v.s)} ${c!=='Receitas'&&c!=='Investimentos'?`<span class="tag">${kindOf(v.s)==='fixa'?'fixa':'variável'}</span>`:''}</span><span class="num">${brl(v.re)}${v.pl?` <span class="muted">/ ${brl(v.pl)}</span>`:''}</span></div><div class="bar"><b style="width:${v.re/mx*100}%"></b>${v.pl?`<span class="lim" style="left:calc(${v.pl/mx*100}% - 2px)"></span>`:''}</div></div>`).join('')||'<div class="muted">Nada lançado nesta categoria.</div>'}
+  <div class="muted" style="margin:14px 0 0;display:flex;justify-content:space-between;gap:8px"><span>${esc(c)} em ${S.y}</span><span class="num">${brl(tot)}</span></div>
+  <div class="cols" style="height:90px">${yr.map((v,m)=>`<span class="c${m===S.m?' cur':''}" title="${MS[m]}: ${brl(v)}"><i class="d" style="height:${v/ymx*100}%;background:var(--ink)"></i></span>`).join('')}</div><div class="mlbl">${MS.map(s=>`<span>${s[0]}</span>`).join('')}</div>
+  <div class="acts"><button class="btn sm" data-act="budEdit" data-c="${esc(c)}">Editar orçamento e limite</button></div></div>`;
+}
 function debtPaid(d){const k=norm(d.match||d.name);if(!k)return{n:0,v:0};const t=S.tx.filter(x=>x.paid&&x.type==='despesa'&&norm(x.desc).includes(k));return{n:t.length,v:t.reduce((a,x)=>a+x.value,0)}}
 function vDiv(){
   let owe=0;
@@ -291,7 +327,7 @@ function vDiv(){
 function vAj(){
   const s=S.set||{};
   const catsH=cats().map(c=>`<details><summary>${esc(c)} <span class="muted" style="margin-left:6px">(${subsOf(c).length})</span></summary>
-  ${subsOf(c).map(x=>`<div class="ed"><span>${esc(x)}</span><button class="x" data-act="subDel" data-c="${esc(c)}" data-s="${esc(x)}" aria-label="Remover ${esc(x)}">×</button></div>`).join('')}
+  ${subsOf(c).map(x=>`<div class="ed"><span>${esc(x)}</span>${c!=='Receitas'&&c!=='Investimentos'?`<button class="btn sm ghost" data-act="kind" data-s="${esc(x)}" aria-label="Alternar fixa ou variável">${kindOf(x)==='fixa'?'Fixa':'Variável'}</button>`:''}<button class="x" data-act="subDel" data-c="${esc(c)}" data-s="${esc(x)}" aria-label="Remover ${esc(x)}">×</button></div>`).join('')}
   <form class="inline" data-form="subAdd" data-c="${esc(c)}"><input name="v" placeholder="Nova subcategoria" required><button class="btn sm">Adicionar</button></form></details>`).join('');
   return `<div class="card"><h2>Saldo inicial</h2><p class="muted">Quanto havia na conta no começo de ${startLabel()}. Todo o resto é calculado a partir dele.</p>
   <form class="inline" data-form="start"><input name="v" inputmode="decimal" value="${fmtIn(s.start)}"><button class="btn sm">Salvar</button></form></div>
@@ -445,7 +481,8 @@ function pwdForm(recovery){openSheet(`<form><h2>${recovery?'Crie uma nova senha'
 async function importBackup(file){
   let B;try{B=JSON.parse(await file.text())}catch{toast('Arquivo inválido');return}
   if(B?.app!=='meus-gastos'||!Array.isArray(B.tx)){toast('Este arquivo não é um backup do Meus gastos');return}
-  if(!await ask(`Importar ${B.tx.length} lançamentos, ${Object.keys(B.budgets||{}).length} orçamento(s) e ${(B.debts||[]).length} dívida(s)?`,'Importar'))return;
+  const del=(Array.isArray(B.delete)?B.delete:[]).filter(x=>/^[0-9a-f-]{36}$/i.test(x)&&S.tx.some(t=>t.id===x));
+  if(!await ask(`Importar ${B.tx.length} lançamentos, ${Object.keys(B.budgets||{}).length} orçamento(s) e ${(B.debts||[]).length} dívida(s)${del.length?` e remover ${del.length} lançamentos antigos`:''}?`,'Importar'))return;
   const ok=x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&['receita','despesa','investimento'].includes(x.type)&&isFinite(+x.value);
   const tx=B.tx.filter(ok).map(x=>({id:/^[0-9a-f-]{36}$/i.test(x.id||'')?x.id:uuid(),date:x.date,type:x.type,cat:String(x.cat||''),sub:String(x.sub||''),desc:String(x.desc||''),pay:String(x.pay||''),value:Math.round(+x.value*100)/100,paid:!!x.paid}));
   toast('Importando…');
@@ -453,6 +490,7 @@ async function importBackup(file){
     if(B.settings&&B.settings.cats)await API.settings(B.settings);
     for(const [y,d] of Object.entries(B.budgets||{}))if(/^\d{4}$/.test(y))await API.budget(y,d);
     for(const d of (B.debts||[]))await API.debt({...d,id:/^[0-9a-f-]{36}$/i.test(d.id||'')?d.id:uuid()});
+    if(del.length)await API.txDel(del);
     await API.txMany(tx);
     S.setup=false;toast(`${tx.length} lançamentos importados`)});
 }
@@ -472,6 +510,8 @@ document.addEventListener('click',async e=>{
   else if(a==='goPend'){const [y,m]=b.dataset.ym.split('-').map(Number);S.y=y;S.m=m-1;S.view='lanc';S.filter='pend';render();scrollTo(0,0)}
   else if(a==='payMonth'){const k=b.dataset.ym;const [y,m]=k.split('-').map(Number);await markPaid(S.tx.filter(t=>!t.paid&&t.date.startsWith(k)&&t.date<TODAY),`lançamentos de ${MES[m-1]} ${y}`)}
   else if(a==='payList'){const q=norm(S.q);await markPaid(S.tx.filter(x=>inMonth(x)&&!x.paid&&(S.filter==='todos'||S.filter==='pend'||x.type===S.filter)&&(!q||norm(`${x.desc} ${x.sub} ${x.cat} ${x.pay}`).includes(q))),'lançamentos')}
+  else if(a==='goCat'){S.view='orc';S.open[b.dataset.c]=true;render();scrollTo(0,0)}
+  else if(a==='kind'){const s=b.dataset.s;await w(()=>saveSet({kinds:{...(S.set.kinds||{}),[s]:kindOf(s)==='fixa'?'variavel':'fixa'}}))}
   else if(a==='expand'){S.open[b.dataset.c]=!S.open[b.dataset.c];render()}
   else if(a==='budEdit')budForm(b.dataset.c);
   else if(a==='budCopy'){await w(()=>API.budget(S.y,structuredClone(budget(S.y-1))))}
