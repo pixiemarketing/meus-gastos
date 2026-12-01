@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meus gastos</title>
+<title>Draguinho</title>
 <meta name="theme-color" content="#06222e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meus gastos">
+<meta name="apple-mobile-web-app-title" content="Draguinho">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -146,7 +146,7 @@ label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:
  body{padding:0 0 0 232px}
  .tabs{top:0;bottom:0;left:0;right:auto;width:232px;grid-template-columns:1fr;align-content:start;border-top:0;border-right:1px solid var(--soft);padding:22px 14px;gap:4px}
  .brand{display:flex;align-items:center;gap:10px;font:600 19px "Space Grotesk",sans-serif;padding:0 10px 18px}
- .brand svg{width:24px;height:24px;fill:none;stroke:var(--neg);stroke-width:2.2;stroke-linecap:round}
+ .brand img{width:36px;height:36px;flex:none;border-radius:10px;object-fit:cover}
  #fab{order:-1;width:100%;height:50px;border-radius:14px;margin:0 0 14px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:none}
  #fab span{font-size:24px;line-height:1}#fab b{display:inline;font-weight:600}
  .brand{order:-2}
@@ -170,23 +170,34 @@ label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:
 @media(min-width:600px) and (max-width:899px){main{max-width:720px}.top{max-width:720px;margin:0 auto}}
 @media(max-width:430px){.donut{grid-template-columns:1fr;justify-items:center}.donut .areas{width:100%}.stats .v{font-size:15px}.stats div{padding:9px 10px}.tabs .tb{font-size:11px}}
 .dragon{text-align:center;padding:4px 0 0}
-.dragon svg{width:190px;height:170px;display:block;margin:0 auto}
+.dr{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:0 auto;border-radius:26px;overflow:hidden}
+.dr img{position:absolute;display:block}.dr .base{inset:0;width:100%;height:100%}
+.dr .asa.e{left:0;top:35%;width:34.05%;transform-origin:98% 48%}
+.dr .asa.d{left:65.95%;top:35%;width:34.05%;transform-origin:2% 48%}
+.dr .fu{position:absolute;top:36%;width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,#b9c4c9 50%,rgba(185,196,201,0) 72%);opacity:0;pointer-events:none}
+.dr .f1,.dr .f3{left:37%}.dr .f2,.dr .f4{left:51%}
 .dragon h2{font-size:26px;margin:6px 0 4px;color:var(--neg)}
 .dragon p{margin:0 auto 6px;max-width:34ch;font-size:16px}
 .dragon .acts{flex-direction:column}
 .dragon .linkish{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}
- .dragon svg{animation:stomp .5s ease-in-out 2}.dragon .puff{animation:puff 1.2s ease-out infinite}
- @keyframes stomp{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateY(-3px)}75%{transform:rotate(4deg) translateY(-3px)}}
- @keyframes puff{0%{opacity:0;transform:translateY(6px) scale(.6)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px) scale(1.2)}}}
+ .dr{animation:stomp .5s ease-in-out 2}
+ .dr .asa.e{animation:flapE .45s ease-in-out infinite}.dr .asa.d{animation:flapD .45s ease-in-out infinite}
+ .dr .f1{animation:smokeE 1.4s ease-out infinite}.dr .f3{animation:smokeE 1.4s ease-out .7s infinite}
+ .dr .f2{animation:smokeD 1.4s ease-out .35s infinite}.dr .f4{animation:smokeD 1.4s ease-out 1.05s infinite}
+ @keyframes stomp{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateY(-3px)}75%{transform:rotate(3deg) translateY(-3px)}}
+ @keyframes flapE{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg) scaleY(.88)}}
+ @keyframes flapD{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg) scaleY(.88)}}
+ @keyframes smokeE{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.95}100%{opacity:0;transform:translate(-210%,-40%) scale(1.9)}}
+ @keyframes smokeD{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.95}100%{opacity:0;transform:translate(210%,-40%) scale(1.9)}}}
 </style>
 </head>
 <body>
-<header class="top"><h1 id="ttl">Meus gastos</h1>
+<header class="top"><h1 id="ttl">Draguinho</h1>
   <div class="mnav" id="mnav"><button id="prev" aria-label="Mês anterior">‹</button><button id="mlabel" title="Ir para o mês atual">…</button><button id="next" aria-label="Próximo mês">›</button></div></header>
 <main id="view"><div class="empty">Carregando…</div></main>
 <nav class="tabs" id="tabs">
-  <div class="brand"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Meus gastos</div>
+  <div class="brand"><img src="draguinho.jpg" alt="">Draguinho</div>
   <button class="tb on" data-v="mes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Mês</button>
   <button class="tb" data-v="div"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Dívidas</button>
   <button id="fab" aria-label="Lançar gasto"><span>+</span><b>Lançar gasto</b></button>
@@ -299,7 +310,7 @@ function vAj(){const s=S.set;const rec=(s.recurring||[]).filter(r=>!r.to||r.to>=
   <label class="btn sm ghost" style="display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer">Importar backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div class="card"><h2>Conta</h2><p class="muted" style="margin-top:0">Conectada como <b>${esc(S.email)}</b></p><div class="acts"><button class="btn sm ghost" data-act="pwd">Trocar senha</button><button class="btn sm ghost" data-act="logout">Sair</button></div></div></div></div>`}
 function vAuth(){const m=S.auth;
-  return `<section class="hero"><div class="lbl">Meus gastos</div><div class="big" style="font-size:clamp(32px,9vw,44px)">${m==='signup'?'Crie sua conta':m==='forgot'?'Esqueceu a senha?':'Seu dinheiro, mês a mês'}</div><div class="muted">Cada pessoa tem a sua conta. Ninguém mais vê seus lançamentos.</div></section>
+  return `<section class="hero"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">${LOGO}<span style="font:600 26px 'Space Grotesk',sans-serif">Draguinho</span></div><div class="big" style="font-size:clamp(32px,9vw,44px)">${m==='signup'?'Crie sua conta':m==='forgot'?'Esqueceu a senha?':'Seu dinheiro, mês a mês'}</div><div class="muted">Cada pessoa tem a sua conta. Ninguém mais vê seus lançamentos.</div></section>
   <div class="card"><form data-form="auth"><label class="f">E-mail<input name="e" type="email" required autocomplete="email" value="${esc(S.email||'')}"></label>
   ${m!=='forgot'?`<label class="f">Senha${m==='signup'?' (mínimo 6 caracteres)':''}<input name="p" type="password" required minlength="6" autocomplete="${m==='signup'?'new-password':'current-password'}"></label>`:''}
   ${S.authMsg?`<div class="alert">${esc(S.authMsg)}</div>`:''}<button class="btn wide">${m==='signup'?'Criar conta':m==='forgot'?'Enviar link':'Entrar'}</button></form>
@@ -346,26 +357,8 @@ function ask(msg,yes='Confirmar',danger){return new Promise(res=>{openSheet(`<h2
 const amountField=(v,label='Valor')=>`<div class="amount"><span>R$</span><input name="value" inputmode="decimal" placeholder="0,00" value="${typeof v==='string'?esc(v):fmtIn(v)}" aria-label="${label}" required></div>`;
 const val=f=>{const v=num(f.elements.value.value);if(!(v>0)){f.elements.value.focus();toast('Digite o valor');return null}return v};
 
-const DRAGON=`<svg viewBox="0 0 200 180" aria-hidden="true">
-<g class="puff"><circle cx="78" cy="30" r="9" fill="#c9d3d8"/><circle cx="68" cy="18" r="6" fill="#dbe3e7"/></g>
-<g class="puff" style="animation-delay:.4s"><circle cx="122" cy="30" r="9" fill="#c9d3d8"/><circle cx="133" cy="18" r="6" fill="#dbe3e7"/></g>
-<path d="M150 140c22 4 34-6 38-20-10 6-20 6-28 2z" fill="#4fae74"/><path d="M182 118l8-8-2 12z" fill="#e8833a"/>
-<path d="M60 118C34 96 18 110 24 128c10-6 22-6 36 2z" fill="#9b7fd9"/><path d="M140 118c26-22 42-8 36 10-10-6-22-6-36 2z" fill="#9b7fd9"/>
-<ellipse cx="100" cy="142" rx="52" ry="34" fill="#5cbf83"/><ellipse cx="100" cy="148" rx="32" ry="22" fill="#f6e7b8"/>
-<path d="M76 140h48M78 151h44M82 161h36" stroke="#e8d39a" stroke-width="3" stroke-linecap="round"/>
-<path d="M60 50l-8-26 22 14zM140 50l8-26-22 14z" fill="#fff3d6" stroke="#e8d39a" stroke-width="2"/>
-<circle cx="100" cy="82" r="50" fill="#6fcf97"/>
-<path d="M88 34l6-10 6 10 6-10 6 10" fill="#e8833a"/>
-<ellipse cx="100" cy="100" rx="26" ry="18" fill="#8fe0b0"/>
-<circle cx="91" cy="98" r="3.2" fill="#2d6a45"/><circle cx="109" cy="98" r="3.2" fill="#2d6a45"/>
-<circle cx="80" cy="76" r="12" fill="#fff"/><circle cx="120" cy="76" r="12" fill="#fff"/>
-<circle cx="83" cy="79" r="6" fill="#1d2b33"/><circle cx="117" cy="79" r="6" fill="#1d2b33"/><circle cx="85" cy="77" r="2" fill="#fff"/><circle cx="119" cy="77" r="2" fill="#fff"/>
-<path d="M66 60l26 10M134 60l-26 10" stroke="#1d2b33" stroke-width="6" stroke-linecap="round"/>
-<circle cx="66" cy="96" r="7" fill="#ff8fa8" opacity=".7"/><circle cx="134" cy="96" r="7" fill="#ff8fa8" opacity=".7"/>
-<path d="M88 116q12-9 24 0" fill="none" stroke="#1d2b33" stroke-width="4" stroke-linecap="round"/><path d="M92 113l3 6 3-6z" fill="#fff"/>
-<path d="M58 132q-10-12 6-16q16 4 30 18q-12 8-36-2zM142 132q10-12-6-16q-16 4-30 18q12 8 36-2z" fill="#5cbf83" stroke="#4aa56e" stroke-width="2"/>
-<ellipse cx="74" cy="172" rx="14" ry="7" fill="#4fae74"/><ellipse cx="126" cy="172" rx="14" ry="7" fill="#4fae74"/>
-</svg>`;
+const LOGO=`<img src="draguinho.jpg" width="56" height="56" alt="" style="border-radius:16px;flex:none">`;
+const DRAGON=`<div class="dr" aria-hidden="true"><img class="base" src="draguinho-bravo.jpg" alt=""><img class="asa e" src="asa-e.png" alt=""><img class="asa d" src="asa-d.png" alt=""><i class="fu f1"></i><i class="fu f2"></i><i class="fu f3"></i><i class="fu f4"></i></div>`;
 function overCheck(o,oldVal){if(o.type!=='despesa')return null;const ym=o.date.slice(0,7);const it=items(ym).filter(x=>x.id!==o.id);
   const L=S.set?.limits?.[o.cat]||0;const areaNow=it.filter(x=>x.type==='despesa'&&x.cat===o.cat).reduce((a,x)=>a+x.value,0);
   if(L&&areaNow+o.value>L+0.005)return{title:'Ei! Você não pode fazer isso!',msg:`Com esse gasto, <b>${esc(o.cat)}</b> passa <b class="neg">${brl(areaNow+o.value-L)}</b> do limite de ${brl(L)} em ${MES[+ym.slice(5)-1]}.`};
