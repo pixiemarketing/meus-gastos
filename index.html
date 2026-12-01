@@ -169,7 +169,16 @@ label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:
 }
 @media(min-width:600px) and (max-width:899px){main{max-width:720px}.top{max-width:720px;margin:0 auto}}
 @media(max-width:430px){.donut{grid-template-columns:1fr;justify-items:center}.donut .areas{width:100%}.stats .v{font-size:15px}.stats div{padding:9px 10px}.tabs .tb{font-size:11px}}
-@media(prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}}
+.dragon{text-align:center;padding:4px 0 0}
+.dragon svg{width:190px;height:170px;display:block;margin:0 auto}
+.dragon h2{font-size:26px;margin:6px 0 4px;color:var(--neg)}
+.dragon p{margin:0 auto 6px;max-width:34ch;font-size:16px}
+.dragon .acts{flex-direction:column}
+.dragon .linkish{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.6}}
+ .dragon svg{animation:stomp .5s ease-in-out 2}.dragon .puff{animation:puff 1.2s ease-out infinite}
+ @keyframes stomp{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateY(-3px)}75%{transform:rotate(4deg) translateY(-3px)}}
+ @keyframes puff{0%{opacity:0;transform:translateY(6px) scale(.6)}40%{opacity:.9}100%{opacity:0;transform:translateY(-14px) scale(1.2)}}}
 </style>
 </head>
 <body>
@@ -337,8 +346,37 @@ function ask(msg,yes='Confirmar',danger){return new Promise(res=>{openSheet(`<h2
 const amountField=(v,label='Valor')=>`<div class="amount"><span>R$</span><input name="value" inputmode="decimal" placeholder="0,00" value="${typeof v==='string'?esc(v):fmtIn(v)}" aria-label="${label}" required></div>`;
 const val=f=>{const v=num(f.elements.value.value);if(!(v>0)){f.elements.value.focus();toast('Digite o valor');return null}return v};
 
+const DRAGON=`<svg viewBox="0 0 200 180" aria-hidden="true">
+<g class="puff"><circle cx="78" cy="30" r="9" fill="#c9d3d8"/><circle cx="68" cy="18" r="6" fill="#dbe3e7"/></g>
+<g class="puff" style="animation-delay:.4s"><circle cx="122" cy="30" r="9" fill="#c9d3d8"/><circle cx="133" cy="18" r="6" fill="#dbe3e7"/></g>
+<path d="M150 140c22 4 34-6 38-20-10 6-20 6-28 2z" fill="#4fae74"/><path d="M182 118l8-8-2 12z" fill="#e8833a"/>
+<path d="M60 118C34 96 18 110 24 128c10-6 22-6 36 2z" fill="#9b7fd9"/><path d="M140 118c26-22 42-8 36 10-10-6-22-6-36 2z" fill="#9b7fd9"/>
+<ellipse cx="100" cy="142" rx="52" ry="34" fill="#5cbf83"/><ellipse cx="100" cy="148" rx="32" ry="22" fill="#f6e7b8"/>
+<path d="M76 140h48M78 151h44M82 161h36" stroke="#e8d39a" stroke-width="3" stroke-linecap="round"/>
+<path d="M60 50l-8-26 22 14zM140 50l8-26-22 14z" fill="#fff3d6" stroke="#e8d39a" stroke-width="2"/>
+<circle cx="100" cy="82" r="50" fill="#6fcf97"/>
+<path d="M88 34l6-10 6 10 6-10 6 10" fill="#e8833a"/>
+<ellipse cx="100" cy="100" rx="26" ry="18" fill="#8fe0b0"/>
+<circle cx="91" cy="98" r="3.2" fill="#2d6a45"/><circle cx="109" cy="98" r="3.2" fill="#2d6a45"/>
+<circle cx="80" cy="76" r="12" fill="#fff"/><circle cx="120" cy="76" r="12" fill="#fff"/>
+<circle cx="83" cy="79" r="6" fill="#1d2b33"/><circle cx="117" cy="79" r="6" fill="#1d2b33"/><circle cx="85" cy="77" r="2" fill="#fff"/><circle cx="119" cy="77" r="2" fill="#fff"/>
+<path d="M66 60l26 10M134 60l-26 10" stroke="#1d2b33" stroke-width="6" stroke-linecap="round"/>
+<circle cx="66" cy="96" r="7" fill="#ff8fa8" opacity=".7"/><circle cx="134" cy="96" r="7" fill="#ff8fa8" opacity=".7"/>
+<path d="M88 116q12-9 24 0" fill="none" stroke="#1d2b33" stroke-width="4" stroke-linecap="round"/><path d="M92 113l3 6 3-6z" fill="#fff"/>
+<path d="M58 132q-10-12 6-16q16 4 30 18q-12 8-36-2zM142 132q10-12-6-16q-16 4-30 18q12 8 36-2z" fill="#5cbf83" stroke="#4aa56e" stroke-width="2"/>
+<ellipse cx="74" cy="172" rx="14" ry="7" fill="#4fae74"/><ellipse cx="126" cy="172" rx="14" ry="7" fill="#4fae74"/>
+</svg>`;
+function overCheck(o,oldVal){if(o.type!=='despesa')return null;const ym=o.date.slice(0,7);const it=items(ym).filter(x=>x.id!==o.id);
+  const L=S.set?.limits?.[o.cat]||0;const areaNow=it.filter(x=>x.type==='despesa'&&x.cat===o.cat).reduce((a,x)=>a+x.value,0);
+  if(L&&areaNow+o.value>L+0.005)return{title:'Ei! Você não pode fazer isso!',msg:`Com esse gasto, <b>${esc(o.cat)}</b> passa <b class="neg">${brl(areaNow+o.value-L)}</b> do limite de ${brl(L)} em ${MES[+ym.slice(5)-1]}.`};
+  let inn=0,out=0,save=0;for(const x of it){if(x.type==='receita')inn+=x.value;else if(x.type==='despesa')out+=x.value;else save+=x.value}
+  const left=inn-out-save-o.value;if(left<-0.005&&left<inn-out-save-(oldVal||0))return{title:'Opa! Assim não dá!',msg:`Esse gasto deixa ${MES[+ym.slice(5)-1]} no vermelho em <b class="neg">${brl(-left)}</b>. Entrou menos do que vai sair.`};
+  return null}
+function dragon(w){return new Promise(res=>{openSheet(`<div class="dragon">${DRAGON}<h2>${w.title}</h2><p>${w.msg}</p><div class="acts"><button class="btn" id="no">Tá bom, não vou gastar</button><button class="linkish" id="yes">Preciso mesmo, lançar assim</button></div></div>`);
+  $('#no').onclick=()=>{closeSheet();res(false)};$('#yes').onclick=()=>{closeSheet();res(true)}})}
+
 function txForm(t){
-  const isNew=!t;const defDate=TODAY;
+  const isNew=!t||!!t._new;const defDate=TODAY;
   t=t?{...t}:{type:'despesa',cat:'',sub:'',desc:'',date:defDate,value:''};let type=t.type==='receita'?'receita':'despesa';
   const draw=()=>{
     const list=type==='despesa'?areas():inAreas();const cur=list.find(a=>a.n===t.cat)?t.cat:'';
@@ -365,7 +403,8 @@ function txForm(t){
       if(typ!=='investimento'&&!t.cat){toast('Escolha uma área');return}
       const desc=f.elements.desc.value.trim();const sub=typ==='investimento'?t.sub:(areaOf(t.cat).subs||[]).find(s=>s.toLowerCase()===desc.toLowerCase())||t.sub||'';
       const o={id:t.id||uuid(),type:typ,cat:typ==='investimento'?'Poupança':t.cat,sub:typ==='investimento'?t.sub:sub,desc,pay:t.pay||'',date:f.elements.date.value,value:typ==='investimento'&&t.value<0?-v:v};
-      closeSheet();await w(()=>API.tx(o));
+      closeSheet();const warn=overCheck(o,isNew?0:(t.type==='despesa'?num(t.value)||0:0));if(warn&&!(await dragon(warn))){txForm(isNew?{...o,id:undefined,_new:true,value:fmtIn(v)}:{...o,value:fmtIn(v),rec:t.rec});return}
+      await w(()=>API.tx(o));
       if(isNew){if(o.date.slice(0,7)!==S.ym)S.ym=o.date.slice(0,7);S.view='mes';render();toast(`${typ==='receita'?'Entrada':'Gasto'} de ${brl(v)} lançado`,()=>API.txDel([o.id]))}else toast('Salvo')};
     if(isNew)setTimeout(()=>{if(f.isConnected)f.elements.value.focus()},60);
   };
@@ -443,7 +482,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pwd')pwdForm();
   else if(a==='logout'){if(await ask('Sair da sua conta neste aparelho?','Sair'))await SB.auth.signOut()}
   else if(a==='csv'){const q=v=>`"${String(v).replace(/"/g,'""')}"`;const rows=[];let k=S.set.start;const end=CUR>S.ym?CUR:S.ym;for(;k<=end;k=ymAdd(k,1))rows.push(...items(k));
-    dl('\ufeff'+[['Data','Tipo','Área','O que foi','Valor','Fixa'].join(';'),...rows.sort((x,y)=>x.date.localeCompare(y.date)).map(t=>[t.date.split('-').reverse().join('/'),{despesa:'Gasto',receita:'Entrada',investimento:'Guardado'}[t.type],t.type==='investimento'?'Poupança':t.cat,t.desc||t.sub,String(t.value).replace('.',','),t.rec?'Sim':'Não'].map(q).join(';'))].join('\n'),'meus-gastos.csv','text/csv')}
+    dl('﻿'+[['Data','Tipo','Área','O que foi','Valor','Fixa'].join(';'),...rows.sort((x,y)=>x.date.localeCompare(y.date)).map(t=>[t.date.split('-').reverse().join('/'),{despesa:'Gasto',receita:'Entrada',investimento:'Guardado'}[t.type],t.type==='investimento'?'Poupança':t.cat,t.desc||t.sub,String(t.value).replace('.',','),t.rec?'Sim':'Não'].map(q).join(';'))].join('\n'),'meus-gastos.csv','text/csv')}
   else if(a==='backup')dl(JSON.stringify({app:'meus-gastos',v:3,settings:S.set,tx:S.tx}),`backup-meus-gastos-${TODAY}.json`,'application/json');
 });
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const k=f.dataset.form;
